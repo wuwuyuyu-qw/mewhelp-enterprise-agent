@@ -1,0 +1,54 @@
+# Optional overlay only. No schema changes or deployment are performed by this file.
+# Review docs/agentops-phase1.md before enabling. Isolation adds a third override.
+services:
+  api:
+    environment:
+      AGENTOPS_DATABASE_URL: ${AGENTOPS_DATABASE_URL:?Explicitly select the reviewed job/business database}
+      AGENTOPS_DATABASE_TARGET: ${AGENTOPS_DATABASE_TARGET:?Pin host:port/agentops_schema independently}
+      AGENTOPS_BROKER_URL: redis://job-redis:6379/0
+      AGENTOPS_LOG_DIR: /var/log/agentops
+    networks: [backend, jobs]
+    volumes: ["job-logs:/var/log/agentops:ro"]
+  job-controller:
+    build: {context: ., target: jobs}
+    image: mewhelp-jobs:phase1
+    command: [/app/.venv/bin/python, -m, app.core.job_controller]
+    environment: &jobs-env
+      AGENTOPS_DATABASE_URL: ${AGENTOPS_DATABASE_URL:?Explicitly select the reviewed job/business database}
+      AGENTOPS_DATABASE_TARGET: ${AGENTOPS_DATABASE_TARGET:?Pin host:port/agentops_schema independently}
+      AGENTOPS_BROKER_URL: redis://job-redis:6379/0
+      AGENTOPS_LOG_DIR: /var/log/agentops
+    networks: [backend, jobs]
+    depends_on:
+      job-redis: {condition: service_healthy}
+  job-worker:
+    build: {context: ., target: jobs}
+    image: mewhelp-jobs:phase1
+    environment:
+      <<: *jobs-env
+      AGENTOPS_KNOWLEDGE_DATABASE_URL: ${AGENTOPS_KNOWLEDGE_DATABASE_URL:?Set a separate least-privilege knowledge writer}
+      AGENTOPS_KNOWLEDGE_DATABASE_TARGET: ${AGENTOPS_KNOWLEDGE_DATABASE_TARGET:?Pin the isolated knowledge schema}
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [backend, jobs]
+    init: true
+    stop_grace_period: 45s
+    volumes: ["job-logs:/var/log/agentops"]
+    depends_on:
+      job-redis: {condition: service_healthy}
+  job-redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes"]
+    networks: [jobs]
+    volumes: ["job-redis-data:/data"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+
+networks:
+  jobs: {internal: true}
+volumes:
+  job-logs:
+  job-redis-data:

@@ -1,0 +1,38 @@
+model_list:
+  - model_name: fixture-primary
+    litellm_params:
+      model: openai/synthetic-primary
+      api_base: http://provider:14611/v1
+      api_key: fixture-upstream-only
+  - model_name: fixture-secondary
+    litellm_params:
+      model: openai/synthetic-secondary
+      api_base: http://provider:14611/v1
+      api_key: fixture-upstream-only
+  - model_name: fixture-limited
+    litellm_params:
+      model: openai/synthetic-limited
+      api_base: http://provider:14611/v1
+      api_key: fixture-upstream-only
+      rpm: 2
+      tpm: 1000
+  - model_name: fixture-token-limited
+    litellm_params:
+      model: openai/synthetic-token-limited
+      api_base: http://provider:14611/v1
+      api_key: fixture-upstream-only
+      rpm: 20
+      tpm: 100
+router_settings:
+  routing_strategy: usage-based-routing-v2
+  num_retries: 1
+  retry_policy:
+    RateLimitErrorRetries: 0
+  timeout: 2
+  enable_pre_call_checks: true
+  fallbacks:
+    - fixture-primary: [fixture-secondary]
+litellm_settings:
+  telemetry: false
+general_settings:
+  disable_spend_logs: true

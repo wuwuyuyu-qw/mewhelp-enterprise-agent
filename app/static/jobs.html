@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>后台作业 · MewHelp</title>
+  <link rel="stylesheet" href="/static/acceptance.css">
+  <style>
+    body{margin:0;background:#fff6e6;color:#2b2632;font:15px system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:24px}
+    section{background:white;border:2px solid #2b2632;padding:18px;margin-top:20px}h1{margin:0}h2{font-size:18px}
+    .filters{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}button,select,input,textarea{font:inherit;padding:8px}
+    button{cursor:pointer}button:disabled{cursor:default;opacity:.55}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #ddd}
+    .table-scroll{overflow:auto}table{min-width:680px}#detail{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;background:#f4f3ef;padding:14px}
+    #error{color:#a62020}textarea{display:block;width:95%;min-height:80px}.muted{color:#666}.state{font-weight:600}#resolution[hidden]{display:none}
+  </style>
+  <script src="/static/auth.js"></script><script src="/static/admin.js"></script>
+</head>
+<body><main class="wrap">
+  <div class="topbar"><h1>后台作业</h1><p>查看每次运行、日志与处理结果。</p></div>
+  <p id="error" role="alert"></p>
+  <section><h2>运行概况</h2><p id="health">正在读取…</p><p class="muted">运行时仅展示本进程状态；模型与 MCP 未主动探测。</p></section>
+  <section><h2>作业目录</h2><p class="muted">首批开放预览、建库和补丁；写库作业请在知识维护窗口执行。一次仅接受一个活动作业。</p><div id="catalog"></div></section>
+  <section><h2>运行历史</h2>
+    <div class="filters"><label>作业 <select id="name"><option value="">全部</option></select></label>
+      <label>状态 <select id="state"><option value="">全部</option></select></label><button id="refresh">刷新</button></div>
+    <div class="table-scroll"><table><thead><tr><th>作业</th><th>状态</th><th>提交人</th><th>提交时间</th><th>详情</th></tr></thead><tbody id="runs"></tbody></table></div>
+    <p><button id="previous">上一页</button> <span id="page"></span> <button id="next">下一页</button></p>
+  </section>
+  <section><h2>运行详情</h2><p id="detail">选择一条运行查看日志。</p><button id="stop" hidden>请求停止</button>
+    <form id="resolution" hidden><p>结果未知。请先停止旧 Worker 及其子进程，并核实可能已写入的数据。</p>
+      <label><input id="confirmed" type="checkbox" required>我已确认旧执行进程停止，并检查部分写入</label>
+      <label>处理说明<textarea id="note" minlength="10" maxlength="2000" required></textarea></label>
+      <button type="submit">记录处理结果并解除占用</button></form>
+    <pre id="log" aria-label="运行日志"></pre>
+  </section>
+</main><script src="/static/jobs.js"></script></body></html>

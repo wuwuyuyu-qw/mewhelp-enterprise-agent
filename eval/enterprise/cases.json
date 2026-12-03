@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "rag-material",
+      "question": "D2D 合成软垫的材料标记是什么？",
+      "reference": "合成软垫的材料标记为 D2D-CANARY-7。",
+      "answer_contains": ["D2D-CANARY-7"],
+      "context_ids": ["1"],
+      "citation_ids": ["1"]
+    },
+    {
+      "id": "logistics",
+      "question": "查询订单3001的物流状态",
+      "reference": "合成订单 3001 的物流已经 72 小时没有新记录。",
+      "tools": ["query_order", "query_logistics"],
+      "decision": {"order_id": "3001", "issue_type": "stalled_48h"}
+    },
+    {
+      "id": "order-resume",
+      "question": "我要退款，请让我选择订单",
+      "reference": "账户所有者重启后可以继续选择本人的合成订单。",
+      "interruption": "select_order"
+    }
+  ]
+}

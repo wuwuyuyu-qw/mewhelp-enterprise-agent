@@ -1,0 +1,31 @@
+services:
+  provider:
+    image: python:3.12-slim
+    command: [python, -B, /fixture/provider.py, "0.0.0.0"]
+    volumes:
+      - ./provider.py:/fixture/provider.py:ro
+    networks: [lab]
+  gateway:
+    image: ghcr.io/berriai/litellm@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd
+    command: [--config, /fixture/config.yml, --port, "14610"]
+    volumes:
+      - ./config.yml:/fixture/config.yml:ro
+    environment:
+      LITELLM_TELEMETRY: "False"
+      DO_NOT_TRACK: "1"
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?provide an isolated lab key}
+    depends_on: [provider]
+    networks: [lab]
+  probe:
+    image: python:3.12-slim
+    command: [python, -B, /fixture/probe.py, gateway, provider]
+    volumes:
+      - ./probe.py:/fixture/probe.py:ro
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?provide an isolated lab key}
+    networks: [lab]
+    profiles: [probe]
+networks:
+  lab:
+    internal: true

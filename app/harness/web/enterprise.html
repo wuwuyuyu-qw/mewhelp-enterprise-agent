@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MewHelp Enterprise · 客服工作台</title>
+  <link rel="stylesheet" href="/enterprise-assets/enterprise.css">
+  <script defer src="/enterprise-assets/enterprise.js"></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">M</span><div>MewHelp <small>Enterprise</small></div></div>
+      <button id="new-run" class="new-button" type="button">＋ 新建对话</button>
+      <nav id="history-panel" aria-label="本地会话">
+        <h2>会话记录</h2><div id="history"></div>
+      </nav>
+      <div class="account">
+        <div class="avatar" aria-hidden="true">人</div>
+        <div><strong id="account-name">未登录</strong><small id="account-role"></small></div>
+        <button id="sign-out" class="link-button" type="button" hidden>退出</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="top"><div><h1 id="view-title">智能客服</h1><p id="view-caption">查询商品知识、订单与物流</p></div><span class="instance" id="instance"></span></header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="customer-view" class="customer" hidden>
+        <div id="conversation" class="conversation" aria-label="聊天消息">
+          <div class="welcome" id="welcome">
+            <div class="welcome-mark" aria-hidden="true">M</div>
+            <h2>您好，有什么可以帮您？</h2>
+            <p>也可以直接试试下面的合成场景。</p>
+            <div class="examples">
+              <button id="example-rag" type="button">查询材料标记</button>
+              <button id="example-logistics" type="button">查询订单物流</button>
+              <button id="example-refund" type="button">体验订单选择</button>
+            </div>
+          </div>
+          <div id="thread" hidden>
+            <div id="question" class="bubble customer-bubble" hidden></div>
+            <div class="speaker"><span class="agent-dot" aria-hidden="true">M</span> MewHelp</div>
+            <div id="answer-bubble" class="bubble answer-bubble">
+              <div id="answer" aria-live="polite"></div>
+              <div id="citations"></div>
+              <div id="logistics"></div>
+              <div id="pause"></div>
+            </div>
+          </div>
+        </div>
+        <form id="compose" class="compose">
+          <label for="message" class="sr-only">消息</label>
+          <textarea id="message" rows="2" placeholder="输入您的问题…" required></textarea>
+          <button class="primary" id="send" type="submit">发送 <span aria-hidden="true">↑</span></button>
+        </form>
+      </section>
+      <section id="admin-view" class="admin" hidden>
+        <div class="review-panel">
+          <h2>工具审批</h2>
+          <p>粘贴客户提供的审批交接码，查看这次待审批操作。</p>
+          <form id="review-form">
+            <label for="review-code">审批交接码</label>
+            <div class="review-input"><input id="review-code" autocomplete="off" spellcheck="false" required><button class="primary" type="submit">查询</button></div>
+          </form>
+          <div id="review-result" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+    <aside class="details" aria-label="执行详情">
+      <header><h2>执行详情</h2><span class="live-dot" aria-hidden="true"></span></header>
+      <section><h3>执行状态</h3><span id="run-status" class="status-pill">等待输入</span><p id="connection" role="status"></p><button id="reconnect" class="link-button" type="button" hidden>重新订阅</button></section>
+      <section><h3>Run ID</h3><code id="run-id">—</code></section>
+      <section><h3>工具调用</h3><ul id="tools" class="tool-list"></ul><p id="no-tools">暂无工具事件</p></section>
+      <section><h3>Skills</h3><p id="skills">登录后查看</p></section>
+      <section><h3>执行结果</h3><p id="outcome">—</p></section>
+    </aside>
+  </div>
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <form id="login-form">
+      <div class="brand-mark" aria-hidden="true">M</div>
+      <h2 id="login-title">登录 MewHelp</h2>
+      <label for="username">账号</label><input id="username" autocomplete="username" required>
+      <label for="password">密码</label><input id="password" type="password" autocomplete="current-password" required>
+      <p id="login-error" role="alert"></p>
+      <button class="primary" type="submit">登录</button>
+    </form>
+  </dialog>
+</body>
+</html>

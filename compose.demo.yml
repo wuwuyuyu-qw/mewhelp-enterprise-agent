@@ -1,0 +1,152 @@
+name: mewhelp-public-demo
+
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME}-app:phase2a
+  pull_policy: never
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+
+x-runtime: &runtime
+  <<: *app
+  environment:
+    MEWHELP_PUBLIC_DEMO: "1"
+    OMP_NUM_THREADS: "1"
+    OPENBLAS_NUM_THREADS: "1"
+  secrets: [mysql_app]
+
+x-api: &api
+  <<: *runtime
+  depends_on:
+    init:
+      condition: service_completed_successfully
+    logistics:
+      condition: service_healthy
+    aftersales:
+      condition: service_healthy
+  healthcheck:
+    test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"]
+    interval: 4s
+    timeout: 3s
+    retries: 30
+  networks: [default, web]
+
+x-mcp: &mcp
+  <<: *app
+  healthcheck:
+    test: [CMD, python, -c, "import socket, os; socket.create_connection(('127.0.0.1', int(os.environ['PORT'])), 2).close()"]
+    interval: 4s
+    timeout: 3s
+    retries: 30
+
+services:
+  mysql:
+    image: mysql:8.4
+    command: [--performance-schema=OFF, --innodb-buffer-pool-size=64M, --max-connections=60]
+    environment:
+      MYSQL_DATABASE: mewhelp_demo
+      MYSQL_USER: mewhelp_demo
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_app
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root
+    secrets: [mysql_app, mysql_root]
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: [CMD, mysqladmin, ping, --protocol=tcp, -h, 127.0.0.1, --silent]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.16
+    command: [etcd, --advertise-client-urls=http://etcd:2379, --listen-client-urls=http://0.0.0.0:2379, --data-dir=/etcd]
+    volumes: [etcd:/etcd]
+    healthcheck:
+      test: [CMD, etcdctl, endpoint, health]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  vector:
+    image: milvusdb/milvus:v2.6.22
+    command: [milvus, run, standalone]
+    cpus: 2
+    environment:
+      ETCD_ENDPOINTS: "etcd:2379"
+      COMMON_STORAGETYPE: local
+      MQ_TYPE: rocksmq
+      GOMAXPROCS: "2"
+      OMP_NUM_THREADS: "1"
+    depends_on:
+      etcd:
+        condition: service_healthy
+    volumes: [milvus:/var/lib/milvus]
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:9091/healthz]
+      interval: 4s
+      timeout: 3s
+      retries: 40
+  provider:
+    <<: *app
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: demo
+    command: [python, -m, uvicorn, tests.phase2d.provider:app, --host, 0.0.0.0, --port, "8000", --no-access-log]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/stats', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  logistics:
+    <<: *mcp
+    environment:
+      PORT: "8101"
+    command: [python, -m, demo.mcp, logistics]
+  aftersales:
+    <<: *mcp
+    environment:
+      PORT: "8102"
+    command: [python, -m, demo.mcp, aftersales]
+  init:
+    <<: *runtime
+    command: [python, -m, demo.runtime, init]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      vector:
+        condition: service_healthy
+      provider:
+        condition: service_healthy
+    secrets: [mysql_app, alice, operator]
+    volumes: [auth:/auth, checkpoint-a:/checkpoints/a, checkpoint-b:/checkpoints/b]
+  api-a:
+    <<: *api
+    command: [python, -m, demo.runtime, a]
+    ports: ["127.0.0.1:${DEMO_A_PORT:-18400}:8000"]
+    volumes: [auth:/auth, checkpoint-a:/state]
+  api-b:
+    <<: *api
+    command: [python, -m, demo.runtime, b]
+    ports: ["127.0.0.1:${DEMO_B_PORT:-18401}:8000"]
+    volumes: [auth:/auth, checkpoint-b:/state]
+
+networks:
+  default:
+    internal: true
+  web: {}
+
+volumes:
+  mysql: {}
+  etcd: {}
+  milvus: {}
+  auth: {}
+  checkpoint-a: {}
+  checkpoint-b: {}
+
+secrets:
+  mysql_root:
+    file: ${DEMO_SECRETS_DIR:-./.demo/secrets}/mysql_root
+  mysql_app:
+    file: ${DEMO_SECRETS_DIR:-./.demo/secrets}/mysql_app
+  alice:
+    file: ${DEMO_SECRETS_DIR:-./.demo/secrets}/alice
+  operator:
+    file: ${DEMO_SECRETS_DIR:-./.demo/secrets}/operator

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agent 配置 · MewHelp</title>
+  <link rel="stylesheet" href="/static/acceptance.css">
+  <style>
+    body{margin:0;background:#fff6e6;color:#2b2632;font:15px system-ui,sans-serif}.wrap{max-width:1000px;margin:auto;padding:24px}
+    section{background:white;border:2px solid #2b2632;padding:18px;margin-top:20px}h1{margin:0}h2{font-size:18px}
+    button,select,input{font:inherit;padding:8px}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+    #fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}#fields label{display:grid;gap:4px}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f3ef;padding:14px;max-height:400px;overflow:auto}
+    #error{color:#a62020}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}select{max-width:100%}
+    table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #ddd}.scroll{overflow:auto}
+  </style>
+  <script src="/static/auth.js"></script><script src="/static/admin.js"></script>
+</head>
+<body><main class="wrap">
+  <div class="topbar"><h1>Agent 注册与配置版本</h1><p>管理 MewHelp 的配置草稿与历史记录。</p></div>
+  <p id="error" role="alert"></p><p id="notice" role="status"></p>
+  <section><h2>当前 Agent</h2><p id="identity">正在读取…</p><div class="row"><button id="register" disabled>注册当前 Agent</button><button id="refresh">刷新</button></div></section>
+  <section><h2>当前进程观测 · 只读</h2><p>仅展示本 API 进程的部分非敏感配置与运行状态。模型和 MCP 未探测；不代表完整运行环境。</p>
+    <p><strong>当前 Runtime 未关联任何已保存版本。保存草稿不会改变正在执行的 Agent。</strong></p><pre id="runtime">正在读取…</pre>
+  </section>
+  <section><h2>创建不可变草稿</h2><p>每次成功保存都会保留独立记录。修改已有草稿会创建新版本，本阶段不提供应用或启动操作。</p>
+    <p id="base">来源：当前进程配置观测</p><button id="from-runtime" disabled>从当前观测填入</button>
+    <form id="draft"><fieldset id="editor" disabled><div id="fields"></div><p><button id="save" type="submit">保存新草稿</button></p></fieldset></form>
+  </section>
+  <section><h2>已保存版本 · 全部为草稿</h2><div class="scroll"><table><thead><tr><th>版本</th><th>创建人</th><th>保存时间</th><th>操作</th></tr></thead><tbody id="history"></tbody></table></div>
+    <p><button id="more" disabled>加载更早版本</button></p><pre id="detail">选择版本查看完整配置。</pre>
+    <div class="row"><label>比较起点 <select id="left"></select></label><label>比较终点 <select id="right"></select></label><button id="compare" disabled>比较草稿</button></div><pre id="diff">尚未比较。</pre>
+  </section>
+  <section><h2>发布演练 · 隔离实例</h2><p>使用上方“比较终点”选中的草稿验证配置。验证通过只代表临时实例，在线会话不会切换版本。</p>
+    <button id="rehearse">提交所选草稿演练</button> <button id="release-refresh">查询最近发布</button>
+    <p><label>曾验证的回滚目标 <select id="rollback-target"></select></label> <button id="rollback" disabled>新建回滚演练</button></p>
+    <p id="release-message" role="status"></p><pre id="releases">尚未查询发布记录。</pre>
+  </section>
+</main><script src="/static/agents.js"></script><script src="/static/agent-releases.js"></script></body></html>

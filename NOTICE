@@ -1,0 +1,18 @@
+MewHelp Enterprise Agent – attribution
+
+Course-derived source retains its original XiaoLin Coding (小林coding)
+attribution. The authorized scope is limited to the selected source files.
+Course knowledge documents, training cases and data seeds are excluded.
+
+Third-party dependencies are referenced by the two uv lockfiles. This source
+tree carries no dependency wheels, container images or model weights.
+Third-party terms remain with those components. Selected core dependencies
+and the reviewed optional ONNX Runtime and NCCL artifacts have their original
+license and notice documents reproduced in third-party/licenses/.
+
+The public demo fetches Astral uv/Python, MySQL, etcd and Milvus images from
+their upstream registries. The optional LiteLLM experiment references its
+upstream image. If packaging any image or dependency distribution, review
+that distribution's license, notices and source-offer obligations first.
+
+This attribution notice does not grant a license for the MewHelp project.
