@@ -11,4 +11,7 @@ if __name__ == "__main__":
     else:
         raise SystemExit("Expected logistics or aftersales")
     mcp.settings.host = "0.0.0.0"
+    # FastMCP keeps the loopback Host allowlist from server construction.
+    # Add only the service's Compose DNS name; retain rebinding protection.
+    mcp.settings.transport_security.allowed_hosts.append(f"{service}:{mcp.settings.port}")
     mcp.run(transport="streamable-http")
